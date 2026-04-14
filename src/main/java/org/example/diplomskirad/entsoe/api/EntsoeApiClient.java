@@ -7,6 +7,7 @@ import org.example.diplomskirad.entsoe.api.models.MarketProvider;
 import org.example.diplomskirad.entsoe.api.models.PublicationMarketDocument;
 import org.example.diplomskirad.exceptions.EntsoeApiFetchingDataException;
 import org.example.diplomskirad.properties.EntsoeApiProperties;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.converter.xml.MappingJackson2XmlHttpMessageConverter;
 import org.springframework.stereotype.Component;
@@ -40,6 +41,7 @@ public class EntsoeApiClient implements MarketClient{
         return MarketProvider.ENTSOE;
     }
 
+    @Cacheable(value = "dayAheadPrices", key = "#biddingZone + '_' + #from + '_' + #to")
     @Override
     public List<DayAheadPricePoint> fetchDayAheadPrices(final BiddingZone biddingZone, final LocalDateTime from, final LocalDateTime to) {
         final String eicCode = biddingZone.getEicCode();
